@@ -72,6 +72,20 @@ def solve() -> None:
     heappush = heapq.heappush
     heappop = heapq.heappop
 
+    if m == 0:
+        # No edges at all: every query is 0 when s == t, else -1.
+        for s, targets in by_source.items():
+            for t, idxs in targets.items():
+                ans = "0" if t == s else "-1"
+                for qi in idxs:
+                    answers[qi] = ans
+        os.makedirs(out_dir, exist_ok=True)
+        out_path = os.path.join(out_dir, case_id + ".out")
+        with open(out_path, "w", encoding="ascii") as f:
+            f.write("\n".join(answers))
+            f.write("\n")
+        return
+
     for s, targets in by_source.items():
         # s == t answers are 0 without any search.
         pending = {}
@@ -82,12 +96,6 @@ def solve() -> None:
             else:
                 pending[t] = idxs
         if not pending:
-            continue
-        if m == 0:
-            # No edges at all: every non-trivial query is unreachable.
-            for idxs in pending.values():
-                for qi in idxs:
-                    answers[qi] = "-1"
             continue
 
         dist = [INF] * n
